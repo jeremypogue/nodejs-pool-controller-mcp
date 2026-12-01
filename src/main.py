@@ -267,8 +267,19 @@ async def pool_get_equipment() -> dict[str, Any]:
 
 
 def main():
-    """Run the MCP server."""
-    mcp.run()
+    """Run the MCP server.
+
+    Transport is selected via the MCP_TRANSPORT environment variable
+    (default: stdio). When set to "sse", the server listens on MCP_HOST
+    (default 0.0.0.0) and MCP_PORT (default 8004).
+    """
+    transport = os.getenv("MCP_TRANSPORT", "stdio")
+    if transport == "sse":
+        host = os.getenv("MCP_HOST", "0.0.0.0")
+        port = int(os.getenv("MCP_PORT", "8004"))
+        mcp.run(transport="sse", host=host, port=port)
+    else:
+        mcp.run()
 
 
 if __name__ == "__main__":
